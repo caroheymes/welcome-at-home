@@ -3001,28 +3001,29 @@
         scrollWheelZoom: false
       });
 
-      // Tuiles cartographiques avec bascule de secours automatique
+      // Fond de carte minimaliste Esri Light Gray Canvas (style Positron sans cle d'API)
+      const esriGrayBaseUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+      const esriGrayRefUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}";
       const osmFrUrl = "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png";
-      const esriUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
-      const cartoUrl = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
 
-      const baseLayer = L.tileLayer(osmFrUrl, {
-        maxZoom: 19,
-        subdomains: ["a", "b", "c"],
-        attribution: '&copy; OpenStreetMap France | &copy; contributeurs OpenStreetMap'
+      const baseLayer = L.tileLayer(esriGrayBaseUrl, {
+        maxZoom: 18,
+        attribution: 'Tuiles &copy; Esri &mdash; Sources: Esri, DeLorme, NAVTEQ, USGS'
+      });
+
+      const refLayer = L.tileLayer(esriGrayRefUrl, {
+        maxZoom: 18
       });
 
       baseLayer.on("tileerror", function() {
-        if (!baseLayer._fallbackStep) {
-          baseLayer._fallbackStep = 1;
-          baseLayer.setUrl(esriUrl);
-        } else if (baseLayer._fallbackStep === 1) {
-          baseLayer._fallbackStep = 2;
-          baseLayer.setUrl(cartoUrl);
+        if (!baseLayer._hasFallenBack) {
+          baseLayer._hasFallenBack = true;
+          baseLayer.setUrl(osmFrUrl);
         }
       });
 
       baseLayer.addTo(map);
+      refLayer.addTo(map);
 
       mapInstances[lang] = map;
       mapLayers[lang] = {
